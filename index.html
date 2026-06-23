@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Integral del Líder Digital — MRPD 2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy: #0f1f3d;
+  --violet: #3b1f6e;
+  --accent: #c9a84c;
+  --accent-light: #f0d98a;
+  --white: #ffffff;
+  --gray-50: #fafaf8;
+  --gray-100: #f4f4f0;
+  --gray-200: #e6e6e0;
+  --gray-400: #9a9a90;
+  --gray-600: #5a5a50;
+  --gray-800: #242420;
+  --p1: #3b1f6e; --p1bg: #f3effe; --p1light: #e8e0f8;
+  --p2: #0f5fa8; --p2bg: #e8f2fc; --p2light: #d0e6f8;
+  --p3: #1a6b3a; --p3bg: #e6f5ec; --p3light: #c8ecd6;
+  --p4: #b35c00; --p4bg: #fdf0e0; --p4light: #fae0c0;
+  --p5: #7d1538; --p5bg: #fdf0f4; --p5light: #f8d8e4;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 20px rgba(15,31,61,0.08);
+  --shadow-md: 0 6px 32px rgba(15,31,61,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--gray-800);line-height:1.65;font-size:16px;min-height:100vh}
+
+/* HEADER */
+.hdr{background:var(--white);border-bottom:1px solid var(--gray-200);padding:0 2rem;position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;height:62px;box-shadow:0 1px 8px rgba(15,31,61,0.06)}
+.hdr-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--navy),var(--violet));border-radius:8px;display:flex;align-items:center;justify-content:center}
+.hdr-logo svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hdr-name{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--navy)}
+.hdr-sub{font-size:.68rem;color:var(--gray-400)}
+.hdr-progress{flex:1;max-width:340px;margin:0 1.5rem}
+.hdr-prog-top{display:flex;justify-content:space-between;font-size:.68rem;color:var(--gray-400);margin-bottom:5px}
+.prog-track{height:5px;background:var(--gray-200);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--accent));border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);width:0}
+
+/* LAYOUT */
+.wrap{max-width:780px;margin:0 auto;padding:0 1.25rem}
+
+/* SCREENS */
+.scr{display:none}.scr.on{display:block}
+
+/* INTRO */
+.intro{padding:4rem 0 3rem;text-align:center}
+.badge-pill{display:inline-flex;align-items:center;gap:6px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:99px;padding:5px 14px;font-size:.72rem;font-weight:600;color:var(--violet);margin-bottom:1.75rem;letter-spacing:.04em;text-transform:uppercase}
+.badge-pill::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;flex-shrink:0}
+.intro h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:var(--navy);line-height:1.1;letter-spacing:-.03em;margin-bottom:1.1rem}
+.intro h1 em{font-style:italic;color:var(--violet)}
+.intro-desc{font-size:1.05rem;color:var(--gray-600);max-width:560px;margin:0 auto 2rem;font-weight:300;line-height:1.7}
+.src-row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:2.5rem}
+.src-chip{background:var(--gray-100);border:1px solid var(--gray-200);border-radius:6px;padding:3px 10px;font-size:.7rem;font-weight:500;color:var(--gray-600)}
+.model-pills{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin-bottom:2.5rem}
+.mp{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;font-size:.78rem;font-weight:600}
+
+/* REG CARD */
+.reg-card{background:var(--white);border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:2.25rem;max-width:460px;margin:0 auto 4rem;box-shadow:var(--shadow-md)}
+.reg-card h2{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--navy);margin-bottom:.3rem}
+.reg-card>p{font-size:.88rem;color:var(--gray-600);margin-bottom:1.4rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:.9rem}
+.fg label{font-size:.8rem;font-weight:600;color:var(--gray-800)}
+.fg input,.fg select{border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:9px 13px;font-size:.9rem;font-family:'DM Sans',sans-serif;color:var(--gray-800);background:var(--white);outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:var(--violet)}
+.fg input.err{border-color:#c0392b}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 26px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--navy),var(--violet));color:var(--white);box-shadow:0 4px 14px rgba(59,31,110,.25)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 7px 22px rgba(59,31,110,.32)}
+.btn-outline{background:var(--white);color:var(--navy);border:1.5px solid var(--gray-200)}
+.btn-outline:hover{border-color:var(--navy)}
+.btn-full{width:100%}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#a8852a);color:var(--navy);box-shadow:0 4px 14px rgba(201,168,76,.3)}
+.btn-accent:hover{transform:translateY(-1px)}
+.btn-sm{padding:9px 18px;font-size:.82rem}
+
+/* PILLAR HEADER STRIP */
+.pillar-strip{display:flex;align-items:center;gap:12px;padding:1rem 1.25rem;border-radius:var(--radius);margin-bottom:1.75rem}
+.pillar-strip-icon{font-size:1.6rem;flex-shrink:0}
+.pillar-strip-num{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.8;margin-bottom:2px}
+.pillar-strip-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700}
+.pillar-strip-desc{font-size:.8rem;opacity:.75;font-weight:300}
+
+/* MINI STEPS */
+.q-mini-steps{display:flex;align-items:center;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;border:2px solid var(--gray-200);color:var(--gray-400);background:var(--white);flex-shrink:0;transition:all .25s}
+.step-dot.done{border-color:var(--violet);background:var(--violet);color:var(--white)}
+.step-dot.active{border-color:var(--accent);background:var(--accent);color:var(--navy)}
+.step-line{flex:1;height:2px;background:var(--gray-200);border-radius:99px;min-width:12px;transition:background .25s}
+.step-line.done{background:var(--violet)}
+
+/* QUESTION AREA */
+.q-wrap{padding:2.5rem 0 5rem}
+.q-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:.6rem}
+.q-text{font-family:'Playfair Display',serif;font-size:clamp(1.2rem,3vw,1.6rem);font-weight:700;color:var(--navy);line-height:1.25;margin-bottom:1.1rem;letter-spacing:-.02em}
+.q-insight{background:var(--gray-50);border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:.9rem 1.1rem;margin-bottom:1.75rem}
+.q-insight-title{font-size:.68rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem}
+.q-insight-text{font-size:.85rem;color:var(--gray-600);line-height:1.6}
+.q-insight-src{font-size:.7rem;color:var(--gray-400);margin-top:.4rem;font-style:italic}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:.8rem;margin-bottom:2rem}
+.opt{display:flex;align-items:flex-start;gap:.9rem;padding:1rem 1.1rem;border:1.5px solid var(--gray-200);border-radius:var(--radius);cursor:pointer;transition:all .15s;background:var(--white);text-align:left;width:100%}
+.opt:hover{border-color:var(--violet);background:#f8f6fd;transform:translateX(2px)}
+.opt.sel{border-color:var(--violet);background:#f0ecfa}
+.opt-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-200);flex-shrink:0;margin-top:2px;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.opt.sel .opt-radio{background:var(--violet);border-color:var(--violet)}
+.opt.sel .opt-radio::after{content:'';width:7px;height:7px;background:var(--white);border-radius:50%}
+.opt-sc{font-size:.68rem;font-weight:800;color:var(--gray-400);flex-shrink:0;min-width:22px;margin-top:3px;letter-spacing:.02em}
+.opt.sel .opt-sc{color:var(--violet)}
+.opt-body{}
+.opt-label{font-size:.92rem;font-weight:500;color:var(--gray-800);line-height:1.4}
+.opt-sub{font-size:.77rem;color:var(--gray-400);margin-top:3px;font-weight:300}
+
+/* VALIDATION */
+.val-hint{font-size:.8rem;color:#c0392b;font-weight:500;margin-bottom:.75rem;display:none}
+.val-hint.show{display:block}
+
+/* NAV */
+.q-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:.5rem}
+
+/* RESULTS */
+.res-wrap{padding:2.5rem 0 5rem}
+.res-hero{text-align:center;padding-bottom:2.5rem;border-bottom:1px solid var(--gray-200);margin-bottom:2.5rem}
+.res-lvl-badge{display:inline-block;padding:6px 18px;border-radius:99px;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1rem}
+.res-hero h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;color:var(--navy);letter-spacing:-.03em;line-height:1.15;margin-bottom:.7rem}
+.res-hero p{font-size:.98rem;color:var(--gray-600);max-width:530px;margin:0 auto;font-weight:300}
+.score-ring-c{display:flex;justify-content:center;margin:1.75rem 0}
+.score-ring{position:relative;width:140px;height:140px}
+.score-ring svg{transform:rotate(-90deg)}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--navy);line-height:1}
+.ring-max{font-size:.75rem;color:var(--gray-400)}
+
+/* IA LEVEL BOX */
+.ia-box{background:linear-gradient(135deg,var(--navy) 0%,var(--violet) 100%);border-radius:var(--radius);padding:1.75rem;margin-bottom:2rem;color:var(--white)}
+.ia-box-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--accent-light);margin-bottom:.4rem}
+.ia-box-sub{font-size:.8rem;opacity:.7;margin-bottom:1.1rem}
+.ia-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.ia-level{border-radius:10px;padding:.9rem;border:1.5px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
+.ia-level.current{border-color:var(--accent);background:rgba(201,168,76,.15)}
+.ia-level-tag{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-light);margin-bottom:.4rem}
+.ia-level-name{font-size:.85rem;font-weight:600;color:var(--white);margin-bottom:.3rem}
+.ia-level-desc{font-size:.72rem;color:rgba(255,255,255,.65);line-height:1.5}
+.ia-current-mark{position:absolute;top:8px;right:8px;background:var(--accent);color:var(--navy);font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--navy);margin-bottom:.25rem}
+.sec-sub{font-size:.85rem;color:var(--gray-400);margin-bottom:1.35rem}
+
+/* PILLAR RESULTS */
+.pillar-res-card{border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:1.4rem;margin-bottom:1rem;transition:box-shadow .2s}
+.pillar-res-card:hover{box-shadow:var(--shadow)}
+.prc-top{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.prc-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.prc-info{}
+.prc-name{font-weight:600;font-size:.92rem;color:var(--navy)}
+.prc-pillar{font-size:.7rem;color:var(--gray-400)}
+.prc-score-badge{margin-left:auto;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.prc-subs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:.9rem}
+.sub-score{text-align:center;padding:.5rem .3rem;border-radius:8px;border:1px solid var(--gray-200)}
+.sub-score-val{font-size:.9rem;font-weight:700;color:var(--navy)}
+.sub-score-lbl{font-size:.65rem;color:var(--gray-400);margin-top:2px;line-height:1.3}
+.prc-bar-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.prc-bar{flex:1;height:7px;background:var(--gray-200);border-radius:99px;overflow:hidden}
+.prc-bar-fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.4,0,.2,1) .4s}
+.prc-pct{font-size:.75rem;font-weight:700;color:var(--gray-600);min-width:32px;text-align:right}
+.prc-insight{font-size:.82rem;color:var(--gray-600);line-height:1.55;padding-top:.75rem;border-top:1px solid var(--gray-100)}
+.prc-tools{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.tool-chip{background:var(--gray-100);border:1px solid var(--gray-200);border-radius:6px;padding:2px 8px;font-size:.67rem;font-weight:500;color:var(--gray-600)}
+
+/* RADAR */
+.chart-sec{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:1.75rem;margin-bottom:2rem}
+.radar-c{max-width:380px;margin:0 auto}
+
+/* ROADMAP */
+.roadmap-hero{background:linear-gradient(135deg,#f3effe 0%,#e8f2fc 50%,#e6f5ec 100%);border-radius:var(--radius);padding:1.75rem;margin-bottom:1.5rem;border:1px solid var(--gray-200)}
+.roadmap-hero h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:.4rem}
+.roadmap-hero p{font-size:.85rem;color:var(--gray-600);line-height:1.6}
+.roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.phase{border-radius:var(--radius);padding:1.25rem;border:1.5px solid var(--gray-200)}
+.phase-tag{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+.phase-name{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:.7rem}
+.phase-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.phase-list li{font-size:.78rem;color:var(--gray-600);display:flex;align-items:flex-start;gap:6px;line-height:1.45}
+.phase-list li::before{content:'→';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px}
+.phase-focus{margin-top:.75rem;padding:.6rem;background:rgba(201,168,76,.12);border-radius:7px;font-size:.73rem;color:var(--navy);font-weight:500;line-height:1.4}
+.phase-focus strong{color:var(--accent);display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+
+/* IA ADOPTION */
+.ia-adopt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:2rem}
+.ia-adopt-card{border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:1.2rem}
+.ia-adopt-card h4{font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:.35rem}
+.ia-adopt-card p{font-size:.78rem;color:var(--gray-600);line-height:1.55}
+.ia-tools-list{display:flex;flex-direction:column;gap:.4rem;margin-top:.7rem}
+.ia-tool-item{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--gray-600)}
+.ia-tool-item::before{content:'⚡';flex-shrink:0}
+
+/* SOURCES */
+.sources-box{background:var(--navy);color:var(--white);border-radius:var(--radius);padding:1.75rem;margin-bottom:2rem}
+.sources-box h3{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--accent-light);margin-bottom:.9rem}
+.src-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem}
+.src-item{font-size:.77rem;color:rgba(255,255,255,.65);display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+.src-item::before{content:'◆';color:var(--accent);font-size:.5rem;margin-top:4px;flex-shrink:0}
+
+/* CTA */
+.cta-block{text-align:center;padding:2.5rem 1.5rem;background:linear-gradient(135deg,#f9f7fe,#fffbf0);border:1px solid var(--gray-200);border-radius:var(--radius);margin-bottom:1.5rem}
+.cta-block h3{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--navy);margin-bottom:.5rem}
+.cta-block p{font-size:.92rem;color:var(--gray-600);margin-bottom:1.25rem;max-width:460px;margin-left:auto;margin-right:auto;font-weight:300}
+.cta-btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+
+/* FOOTER */
+.footer{text-align:center;padding:1.75rem;border-top:1px solid var(--gray-200);font-size:.72rem;color:var(--gray-400)}
+.footer strong{color:var(--navy)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .4s cubic-bezier(.4,0,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr}
+  .roadmap-grid{grid-template-columns:1fr}
+  .ia-adopt-grid{grid-template-columns:1fr}
+  .ia-levels{grid-template-columns:1fr}
+  .prc-subs{grid-template-columns:1fr 1fr}
+  .cta-btns{flex-direction:column;align-items:center}
+  .hdr-progress{max-width:160px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div><div class="hdr-name">Transformación ExO</div><div class="hdr-sub">MRPD 2.0 · Diagnóstico del Líder</div></div>
+  </div>
+  <div class="hdr-progress">
+    <div class="hdr-prog-top"><span id="progLabel">Inicio</span><span id="progPct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+</header>
+
+<!-- ════════════ SCREEN: INTRO ════════════ -->
+<div id="s-intro" class="scr on">
+  <div class="wrap">
+    <div class="intro anim">
+      <div class="badge-pill">15 preguntas · 5 dimensiones · 8 minutos</div>
+      <h1>Diagnóstico <em>Integral</em><br>del Líder Digital</h1>
+      <p class="intro-desc">Basado en el MRPD 2.0 de Juan Carlos Alzate García. Descubre tu nivel real en las 5 dimensiones del profesional del futuro y obtén tu hoja de ruta personalizada con adopción de IA.</p>
+      <div class="model-pills">
+        <div class="mp" style="background:var(--p1bg);color:var(--p1)">🧭 01 Propósito</div>
+        <div class="mp" style="background:var(--p2bg);color:var(--p2)">🔍 02 Abundancia IA</div>
+        <div class="mp" style="background:var(--p3bg);color:var(--p3)">⚡ 03 Aprendizaje</div>
+        <div class="mp" style="background:var(--p4bg);color:var(--p4)">💡 04 Síntesis Activa</div>
+        <div class="mp" style="background:var(--p5bg);color:var(--p5)">🚀 05 Exponencialidad</div>
+      </div>
+      <div class="src-row">
+        <span style="font-size:.72rem;color:var(--gray-400)">Respaldado por:</span>
+        <span class="src-chip">MIT CISR</span><span class="src-chip">McKinsey 2024</span><span class="src-chip">WEF 2025</span><span class="src-chip">Gartner 2025</span><span class="src-chip">Ebbinghaus</span><span class="src-chip">Simon Sinek</span><span class="src-chip">Gallup CliftonStrengths</span><span class="src-chip">MRPD 2.0</span>
+      </div>
+    </div>
+    <div class="reg-card anim d1">
+      <h2>Comienza tu diagnóstico</h2>
+      <p>Tus datos quedan guardados localmente. Recibirás un informe completo al finalizar.</p>
+      <div class="form-row">
+        <div class="fg"><label>Nombre *</label><input id="rn" type="text" placeholder="Tu nombre"></div>
+        <div class="fg"><label>Apellido *</label><input id="ra" type="text" placeholder="Tu apellido"></div>
+      </div>
+      <div class="fg"><label>Correo electrónico *</label><input id="re" type="email" placeholder="correo@empresa.com"></div>
+      <div class="form-row">
+        <div class="fg"><label>Empresa</label><input id="rem" type="text" placeholder="Tu empresa"></div>
+        <div class="fg"><label>Sector / Industria</label>
+          <select id="rsec">
+            <option value="">Seleccionar...</option>
+            <option>Tecnología / Software</option><option>Consultoría / Servicios</option><option>Manufactura / Industria</option><option>Salud / Bienestar</option><option>Finanzas / Banca</option><option>Educación</option><option>Retail / Comercio</option><option>Logística / Distribución</option><option>Gobierno / Sector Público</option><option>Emprendimiento / Startup</option><option>Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label>Rol actual</label>
+        <select id="rrol">
+          <option value="">Seleccionar...</option>
+          <option>CEO / Director General</option><option>Gerente / Director de Área</option><option>Líder de Equipo / Jefe</option><option>Profesional / Especialista Senior</option><option>Emprendedor / Fundador</option><option>Consultor / Coach / Mentor</option><option>Profesional Independiente</option><option>Otro</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="startDx()">Iniciar Diagnóstico →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ SCREEN: QUESTIONS ════════════ -->
+<div id="s-q" class="scr">
+  <div class="wrap q-wrap">
+    <div class="pillar-strip" id="pillarStrip">
+      <div class="pillar-strip-icon" id="psIcon"></div>
+      <div>
+        <div class="pillar-strip-num" id="psNum"></div>
+        <div class="pillar-strip-name" id="psName"></div>
+        <div class="pillar-strip-desc" id="psDesc"></div>
+      </div>
+    </div>
+    <div class="q-mini-steps" id="miniSteps"></div>
+    <div class="q-label" id="qLabel"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-insight">
+      <div class="q-insight-title">¿Por qué esta pregunta importa?</div>
+      <div class="q-insight-text" id="qWhy"></div>
+      <div class="q-insight-src" id="qSrc"></div>
+    </div>
+    <div class="val-hint" id="valHint">⚠ Por favor selecciona una respuesta para continuar.</div>
+    <div class="opts" id="optsGrid"></div>
+    <div class="q-nav">
+      <button class="btn btn-outline" id="btnBack" onclick="prevQ()">← Anterior</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQ()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ SCREEN: RESULTS ════════════ -->
+<div id="s-res" class="scr">
+  <div class="wrap res-wrap">
+
+    <div class="res-hero anim">
+      <div class="res-lvl-badge" id="lvlBadge"></div>
+      <h2 id="resTitle"></h2>
+      <p id="resDesc"></p>
+      <div class="score-ring-c">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="56" fill="none" stroke="#e6e6e0" stroke-width="11"/>
+            <circle cx="70" cy="70" r="56" fill="none" stroke="url(#sg)" stroke-width="11"
+              stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" id="ringCircle"
+              style="transition:stroke-dashoffset 1.3s cubic-bezier(.4,0,.2,1) .3s"/>
+            <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3b1f6e"/><stop offset="100%" stop-color="#c9a84c"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="ring-inner"><div class="ring-num" id="ringNum">0</div><div class="ring-max">/ 100</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IA Level Box -->
+    <div class="ia-box anim d1">
+      <div class="ia-box-title">Tu Nivel de Integración con IA</div>
+      <div class="ia-box-sub">Basado en tus respuestas — MRPD 2.0 · Co-piloto Transversal</div>
+      <div class="ia-levels">
+        <div class="ia-level" id="iaL1"><div class="ia-level-tag">Nivel 1</div><div class="ia-level-name">Asistente</div><div class="ia-level-desc">Usas IA para tareas puntuales. Ahorra tiempo pero no cambia cómo piensas.</div></div>
+        <div class="ia-level" id="iaL2"><div class="ia-level-tag">Nivel 2</div><div class="ia-level-name">Amplificador</div><div class="ia-level-desc">IA integrada en tu flujo. Aprendes más rápido. Tu producción se multiplica sin multiplicar horas.</div></div>
+        <div class="ia-level" id="iaL3"><div class="ia-level-tag">Nivel 3</div><div class="ia-level-name">Co-creador</div><div class="ia-level-desc">Agentes entrenados con tu conocimiento trabajando de forma autónoma. Impacto que trasciende tu tiempo.</div></div>
+      </div>
+    </div>
+
+    <!-- Pillar Results -->
+    <div class="sec-title anim d1">Resultado por Pilar MRPD 2.0</div>
+    <div class="sec-sub anim d1">3 preguntas por dimensión · escala de madurez 1–4 — Juan Carlos Alzate García</div>
+    <div id="pillarsRes" class="anim d2"></div>
+
+    <!-- Radar -->
+    <div class="chart-sec anim d2">
+      <div class="sec-title">Mapa de tu Evolución Digital</div>
+      <div class="sec-sub">Perfil de los 5 pilares vs. estándar MRPD 2.0 · Transformación ExO</div>
+      <div class="radar-c"><canvas id="radarChart"></canvas></div>
+    </div>
+
+    <!-- IA Adoption Guide -->
+    <div class="sec-title anim d2">Guía de Adopción de Herramientas IA</div>
+    <div class="sec-sub anim d2">Herramientas recomendadas según tu nivel de madurez en cada pilar</div>
+    <div class="ia-adopt-grid anim d2" id="iaAdoptGrid"></div>
+
+    <!-- Roadmap -->
+    <div class="roadmap-hero anim d3">
+      <h3>🗺 Tu Roadmap de Evolución — 90 Días</h3>
+      <p>Diseñado a partir de tu diagnóstico específico. Orden basado en el Principio 1 del MRPD 2.0: el orden de los pilares no es sugerido, es obligatorio. No se puede escalar sin haber sintetizado. No se puede sintetizar sin haber aprendido.</p>
+    </div>
+    <div class="roadmap-grid anim d3" id="roadmapGrid"></div>
+
+    <!-- Sources -->
+    <div class="sources-box anim">
+      <h3>Fuentes que respaldan este diagnóstico</h3>
+      <div class="src-list">
+        <div class="src-item">WEF 2025: 44% de habilidades actuales obsoletas antes de 2030. La velocidad de reinvención es variable de supervivencia.</div>
+        <div class="src-item">McKinsey Global Institute 2024: IA integrada → 30–40% más productividad y aprendizaje 2.5x más rápido.</div>
+        <div class="src-item">MIT CISR: Ventaja digital = sistemas de aprendizaje, no herramientas aisladas. Capacidades > Tecnología.</div>
+        <div class="src-item">Gartner 2025: 80% de líderes en Nivel 1 IA (Asistente). Solo 12% ha alcanzado integración real.</div>
+        <div class="src-item">Ebbinghaus — Curva del Olvido: Sin síntesis activa, 70% del conocimiento se pierde en 24h.</div>
+        <div class="src-item">Nestojko et al. — Efecto Protégé: Aprender para enseñar aumenta comprensión un 28%.</div>
+        <div class="src-item">Simon Sinek — Golden Circle: El Propósito es el punto de partida no negociable. Sin WHY, el HOW no tiene dirección.</div>
+        <div class="src-item">Gallup CliftonStrengths: Crecimiento exponencial se construye sobre talentos naturales, no sobre debilidades corregidas.</div>
+        <div class="src-item">Herbert Simon (Nobel Economía): Riqueza de información = pobreza de atención. La curaduría es la habilidad cognitiva más estratégica.</div>
+        <div class="src-item">Kolb — Aprendizaje Experiencial: Aprender haciendo sigue siendo el método más eficaz. En 2026 la IA elimina la fricción de implementación.</div>
+        <div class="src-item">MRPD 2.0 — Juan Carlos Alzate García 2026: 5 Pilares + IA Transversal. Modelo de Reinvención Personal en la Era de la IA.</div>
+        <div class="src-item">MIEDE X 2.0 — Juan Carlos Alzate García: Modelo Integral de Evolución Digital Empresarial. La Fusión Digital requiere líderes que hayan recorrido el MRPD 2.0.</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-block anim">
+      <h3>El diagnóstico es el primer paso.<br>El sistema es lo que transforma.</h3>
+      <p>Un profesional que ha activado los 5 pilares del MRPD 2.0 no solo está preparado para la era de la IA — está preparado para liderar la transformación en su organización desde la experiencia propia.</p>
+      <div class="cta-btns">
+        <button class="btn btn-primary" onclick="dlReport()">⬇ Descargar Informe</button>
+        <button class="btn btn-outline" onclick="restart()">↺ Repetir diagnóstico</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <strong>Transformación ExO · Juan Carlos Alzate García</strong><br>
+      ExO Coach Certificado · ExO Mindset Award Latinoamérica · 30 años transformando organizaciones en LATAM<br>
+      MRPD 2.0 © 2026 · 70% Personas &amp; Propósito · 25% Metodología &amp; Proceso · 5% Tecnología · IA Transversal
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ DATA ═══════════════════
+
+const PILLARS = [
+  { id:1, icon:'🧭', color:'#3b1f6e', bg:'#f3effe', light:'#e8e0f8',
+    name:'Propósito con Claridad Aumentada', short:'Propósito',
+    desc:'El norte que guía qué vale la pena aprender y construir',
+    tools:['Claude / ChatGPT — Entrevista socrática de propósito','Perplexity — Análisis de mercado y tendencias','CliftonStrengths — Diagnóstico de talentos','Notion AI — Mapa de Ikigai digital','Design Your Life (Stanford) — Prototipado de carrera']
+  },
+  { id:2, icon:'🔍', color:'#0f5fa8', bg:'#e8f2fc', light:'#d0e6f8',
+    name:'Abundancia IA de Recursos', short:'Abundancia IA',
+    desc:'Del ruido de información a la señal de conocimiento relevante',
+    tools:['Perplexity — Curación inteligente de fuentes','Elicit / Consensus — Síntesis de papers académicos','NotebookLM — Segundo cerebro de fuentes propias','Notion AI / Obsidian — PKM y organización','Feedly + IA — Monitoreo de tendencias de sector']
+  },
+  { id:3, icon:'⚡', color:'#1a6b3a', bg:'#e6f5ec', light:'#c8ecd6',
+    name:'Aprendizaje Aumentado con IA', short:'Aprendizaje',
+    desc:'Aprender más rápido, más profundo y más transferible',
+    tools:['Claude — Tutor socrático y método Feynman','Anki / RemNote — Aprendizaje espaciado automático','NotebookLM — Podcasts de tus propias notas','Otter.ai — Transcripción y síntesis de contenido','Khanmigo — Tutorías personalizadas con IA']
+  },
+  { id:4, icon:'💡', color:'#b35c00', bg:'#fdf0e0', light:'#fae0c0',
+    name:'Síntesis Activa con IA', short:'Síntesis Activa',
+    desc:'Del conocimiento absorbido al valor creado y externalizado',
+    tools:['Obsidian + IA — PKM con conexiones emergentes','Claude — Generación de síntesis y frameworks','Substack / LinkedIn — Publicación progresiva','Notion AI — Portafolio digital activo','Gamma / Beautiful.ai — Presentaciones de conocimiento']
+  },
+  { id:5, icon:'🚀', color:'#7d1538', bg:'#fdf0f4', light:'#f8d8e4',
+    name:'Exponencialidad e Impacto a Escala', short:'Exponencialidad',
+    desc:'Multiplicar el impacto cuando los 4 pilares anteriores están activos',
+    tools:['Make / Zapier — Automatización de distribución','Buffer / Hootsuite IA — Amplificación de contenido','Claude Agents — Conocimiento trabajando autónomo','Midjourney / DALL-E — Activos visuales a escala','Systeme.io — Ecosistemas de impacto digital']
+  }
+];
+
+const QUESTIONS = [
+  // PILAR 1 — PROPÓSITO
+  { p:0, label:'Pregunta 01 · Pilar 01',
+    text:'¿Puedes describir en menos de 2 minutos tu propósito profesional, las 3 habilidades que debes dominar este año y el tipo de impacto que quieres generar?',
+    why:'Simon Sinek lo llama el "Golden Circle": todo comienza con el WHY. Sin un propósito articulado, la IA te dará abundancia de conocimiento desconectado — más información y menos claridad. El MRPD 2.0 establece que el Pilar 01 no puede saltarse: es el filtro que convierte la potencia de la IA en dirección real.',
+    src:'Simon Sinek — Golden Circle · MRPD 2.0, Principio 1 · Gallup CliftonStrengths 2024',
+    opts:[
+      {s:4, l:'Sí. Tengo mi propósito escrito, mis 3 habilidades críticas definidas y un plan activo con métricas.', sub:'Propósito operativo — sistema activado'},
+      {s:3, l:'Tengo claridad de propósito, pero mis habilidades a desarrollar no están formalizadas ni tienen métricas.', sub:'Propósito claro — sistema incompleto'},
+      {s:2, l:'Tengo una idea general de hacia dónde voy, pero sin un mapa concreto de habilidades ni plazos.', sub:'Propósito difuso — intención sin sistema'},
+      {s:1, l:'Mi desarrollo profesional ocurre de forma reactiva, sin propósito definido ni plan explícito.', sub:'Urgente: activar Pilar 01 ahora'}
+    ]},
+  { p:0, label:'Pregunta 02 · Pilar 01',
+    text:'¿Has realizado alguna vez un diagnóstico estructurado de tus fortalezas naturales (no de tus funciones) y las has conectado con las oportunidades emergentes que la IA abre en tu sector?',
+    why:'Gallup CliftonStrengths encontró que los profesionales que trabajan desde sus fortalezas naturales tienen un 73% más de engagement y una productividad hasta 8% superior. El Ikigai Digital del MRPD 2.0 va más lejos: no basta con identificar lo que amas y haces bien — hay que conectarlo con lo que la IA hace posible hoy que antes no era viable.',
+    src:'Gallup CliftonStrengths 2024 · Ikigai Digital — MRPD 2.0 · Burnett & Evans "Designing Your Life", Stanford',
+    opts:[
+      {s:4, l:'Sí. Conozco mis fortalezas top y las he conectado explícitamente con oportunidades de IA en mi sector.', sub:'Ikigai Digital activado'},
+      {s:3, l:'Conozco mis fortalezas pero no las he conectado formalmente con el contexto IA actual.', sub:'Autoconocimiento sin actualización'},
+      {s:2, l:'Tengo una percepción general de mis fortalezas, pero nunca he hecho un diagnóstico estructurado.', sub:'Intuición sin sistema'},
+      {s:1, l:'No he explorado formalmente mis fortalezas ni su conexión con el ecosistema digital actual.', sub:'Punto de partida: diagnóstico de fortalezas'}
+    ]},
+  { p:0, label:'Pregunta 03 · Pilar 01',
+    text:'¿Tu visión profesional a 5 años está validada contra tendencias del mercado y el impacto real de la IA en tu industria, o es principalmente una proyección de tu trayectoria actual?',
+    why:'El WEF (2025) estima que el 44% de las habilidades actuales serán obsoletas antes de 2030. Una visión basada en el pasado puede ser el mapa incorrecto. El MRPD 2.0 propone los "Objetivos SMART+IA": validar el propósito personal contra análisis de mercado asistido por IA para detectar brechas y oportunidades que no existen aún en el radar convencional.',
+    src:'WEF Future of Jobs 2025 · Objetivos SMART+IA — MRPD 2.0 · McKinsey Global Institute 2024',
+    opts:[
+      {s:4, l:'Sí. Usé IA para analizar tendencias de mi sector y ajusté mi visión a 5 años en los últimos 6 meses.', sub:'Visión prospectiva — activamente validada'},
+      {s:3, l:'Tengo visión a futuro, pero no la he validado sistemáticamente contra el impacto de la IA en mi sector.', sub:'Visión sin validación externa'},
+      {s:2, l:'Pienso en el futuro profesional, pero es principalmente una extrapolación de lo que hago hoy.', sub:'Proyección lineal — sin visión exponencial'},
+      {s:1, l:'No tengo una visión clara a 5 años. Me muevo según lo que el mercado va demandando.', sub:'Reactivo — urge visión de futuro'}
+    ]},
+
+  // PILAR 2 — ABUNDANCIA IA
+  { p:1, label:'Pregunta 04 · Pilar 02',
+    text:'¿Tienes un sistema activo de curación de información que filtra y prioriza el conocimiento relevante para tu propósito, o navegas el tsunami de información sin un filtro estructurado?',
+    why:'Herbert Simon (Premio Nobel de Economía) lo estableció décadas antes de la IA: "Una riqueza de información crea una pobreza de atención". En 2026, sin un sistema de curación inteligente, el profesional no enfrenta escasez de conocimiento — enfrenta exceso paralizante. La curación no es opcional: es la habilidad cognitiva más estratégica del profesional moderno.',
+    src:'Herbert Simon — "Designing Organizations for an Information-Rich World" · MRPD 2.0 Pilar 02 · Gartner 2025',
+    opts:[
+      {s:4, l:'Sí. Tengo un sistema con IA (Perplexity, feeds, alertas) que filtra y prioriza información relevante diariamente.', sub:'Sistema de curación activo — Pilar 02 maduro'},
+      {s:3, l:'Tengo algunas fuentes organizadas pero no un sistema IA que filtre activamente según mi propósito.', sub:'Curación manual — sin amplificación IA'},
+      {s:2, l:'Sigo algunos referentes y plataformas, pero la selección de contenido es intuitiva y no sistemática.', sub:'Consumo reactivo de información'},
+      {s:1, l:'Consumo información según lo que aparece en redes o lo que comparten mis contactos.', sub:'Sin filtro — ruido como información'}
+    ]},
+  { p:1, label:'Pregunta 05 · Pilar 02',
+    text:'¿Tienes un "segundo cerebro digital" donde capturas, organizas y conectas el conocimiento que acumulas, de forma que puedas recuperarlo y utilizarlo cuando lo necesitas?',
+    why:'Tiago Forte (Building a Second Brain, MIT) calcula que el profesional promedio dedica 26% de su tiempo laboral buscando información que ya procesó y olvidó. Con IA como Notion AI u Obsidian, ese sistema se vuelve activo: no solo guarda — conecta ideas de forma que el conocimiento emerge cuando más lo necesitas. Es el eslabón entre Abundancia y Aprendizaje.',
+    src:'Tiago Forte — "Building a Second Brain" · Notion AI 2024 · MRPD 2.0 Pilar 02 · MIT Research',
+    opts:[
+      {s:4, l:'Sí. Tengo Notion AI, Obsidian u otra herramienta con IA donde mi conocimiento está organizado y conectado.', sub:'Segundo cerebro digital activo con IA'},
+      {s:3, l:'Uso herramientas de notas (Evernote, OneNote, Notion) pero sin IA y sin conexiones sistemáticas entre ideas.', sub:'Archivo digital — no segundo cerebro'},
+      {s:2, l:'Tomo notas esporádicas pero no tengo un sistema organizado para recuperarlas o conectarlas después.', sub:'Notas desconectadas — sin sistema'},
+      {s:1, l:'No tengo un sistema de gestión de conocimiento personal. Confío en mi memoria.', sub:'Urgente: activar PKM digital'}
+    ]},
+  { p:1, label:'Pregunta 06 · Pilar 02',
+    text:'¿Usas herramientas de IA para explorar conocimiento (papers, tendencias, expertos, metodologías) que están más allá de lo que encuentras en tus canales habituales?',
+    why:'La ventaja competitiva en la economía del conocimiento no está en acceder a lo mismo que todos — está en acceder más rápido a lo que la mayoría aún no conoce. Herramientas como Elicit, Consensus o Perplexity permiten al profesional explorar literatura académica y tendencias emergentes en minutos, accediendo a una calidad de información antes reservada a centros de investigación.',
+    src:'Elicit AI · Consensus 2024 · MIT CISR — Digital Advantage 2023 · MRPD 2.0 Pilar 02',
+    opts:[
+      {s:4, l:'Sí. Uso Elicit, Consensus, Perplexity u otras para explorar tendencias y fuentes que van más allá de mis canales habituales.', sub:'Exploración aumentada — Pilar 02 avanzado'},
+      {s:3, l:'Uso IA para búsquedas generales, pero no para explorar literatura académica o tendencias emergentes específicas.', sub:'IA como buscador — no como explorador'},
+      {s:2, l:'Uso Google Scholar o PubMed ocasionalmente, pero sin IA que facilite la síntesis o la priorización.', sub:'Exploración manual — alta fricción'},
+      {s:1, l:'Accedo al conocimiento principalmente a través de lo que circula en mis redes sociales y contactos.', sub:'Ecosistema limitado — sesgos de red'}
+    ]},
+
+  // PILAR 3 — APRENDIZAJE AUMENTADO
+  { p:2, label:'Pregunta 07 · Pilar 03',
+    text:'¿Tienes una rutina de aprendizaje diaria activa y consistente, o el aprendizaje ocurre solo cuando un proyecto o problema lo exige?',
+    why:'La Curva del Olvido de Ebbinghaus es implacable: sin repaso activo, el 70% del contenido aprendido desaparece en 24 horas. El MRPD 2.0 establece que la consistencia supera la intensidad: 45 minutos diarios sostenidos generan más retención y más impacto acumulado que sesiones intensas esporádicas. La IA ahora puede programar y personalizar esos repasos automáticamente.',
+    src:'Ebbinghaus — Curva del Olvido 1885 · MRPD 2.0 Pilar 03 · Aprendizaje Espaciado (Kornell & Bjork, UCLA)',
+    opts:[
+      {s:4, l:'Sí. Tengo una rutina diaria de al menos 45 minutos de aprendizaje estructurado con IA, 5+ días a la semana.', sub:'Rutina de aprendizaje activa — sistema consolidado'},
+      {s:3, l:'Aprendo de forma regular (3–4 veces por semana) pero sin una rutina fija ni apoyo sistemático de IA.', sub:'Aprendizaje consistente — sin estructura IA'},
+      {s:2, l:'Aprendo cuando tengo tiempo o cuando un proyecto lo demanda, no de forma proactiva y planificada.', sub:'Aprendizaje reactivo — sin rutina'},
+      {s:1, l:'No tengo una práctica de aprendizaje regular. El día a día no deja espacio para ello.', sub:'Urgente: activar rutina de aprendizaje hoy'}
+    ]},
+  { p:2, label:'Pregunta 08 · Pilar 03',
+    text:'¿Usas técnicas de aprendizaje activo (método Feynman, retrieval practice, mapas mentales) potenciadas con IA, o tu aprendizaje sigue siendo principalmente pasivo — leer, escuchar y esperar que algo se quede?',
+    why:'La neurociencia del aprendizaje es clara: el aprendizaje pasivo tiene una retención del 10–15% a los 7 días. El aprendizaje activo — donde el aprendiz recupera, explica y aplica — genera retención del 70–80%. Con IA como tutor socrático, el ciclo activo se vuelve accesible para cualquier profesional: Claude o ChatGPT pueden hacer de profesor exigente que te pregunta hasta que realmente comprendes.',
+    src:'Roediger & Karpicke — "The Power of Testing Memory" · MRPD 2.0 Pilar 03 · Carga Cognitiva (Sweller) · MIT Learning Sciences',
+    opts:[
+      {s:4, l:'Sí. Uso método Feynman con IA, retrieval practice y aprendizaje espaciado como parte de mi rutina regular.', sub:'Aprendizaje activo aumentado — alto impacto'},
+      {s:3, l:'Uso algunas técnicas activas (mapas mentales, resúmenes propios) pero sin IA como tutor o facilitador.', sub:'Aprendizaje activo — sin amplificación IA'},
+      {s:2, l:'Mi aprendizaje es principalmente pasivo: leo, escucho podcasts o veo videos, pero sin técnicas de retención activa.', sub:'Consumo sin consolidación — retención baja'},
+      {s:1, l:'No aplico técnicas de aprendizaje deliberado. Aprendo "naturalmente" por exposición.', sub:'Aprendizaje sin sistema — máxima pérdida'}
+    ]},
+  { p:2, label:'Pregunta 09 · Pilar 03',
+    text:'¿Formas parte activa de comunidades de práctica donde el aprendizaje se acelera por la interacción con pares que tienen contextos y desafíos similares a los tuyos?',
+    why:'La Teoría de la Autodeterminación (Deci & Ryan) establece que la conexión social es uno de los tres motores del aprendizaje intrínseco. El MIEDE 2.0 lo confirma en el caso Morales & Asociados: las comunidades de práctica aceleraron la curva de aprendizaje organizacional más que cualquier programa de capacitación individual. En 2026, las mejores comunidades usan IA para facilitar la síntesis colectiva.',
+    src:'Deci & Ryan — Teoría de Autodeterminación · MIEDE X 2.0 Caso Morales & Asociados · MIT CISR 2023 · Communities of Practice (Wenger)',
+    opts:[
+      {s:4, l:'Sí. Participo activamente en 2+ comunidades de práctica relevantes y co-creo conocimiento con otros miembros.', sub:'Red de aprendizaje activa — efecto multiplicador'},
+      {s:3, l:'Sigo algunas comunidades pero mi participación es más de consumo que de contribución activa.', sub:'Observador — potencial sin activar'},
+      {s:2, l:'Tengo contactos del sector, pero no comunidades formales de práctica donde el aprendizaje sea el objetivo.', sub:'Red social sin foco de aprendizaje'},
+      {s:1, l:'Aprendo de forma solitaria. No tengo comunidades de práctica activas en mi desarrollo profesional.', sub:'Aprendizaje aislado — sin aceleración social'}
+    ]},
+
+  // PILAR 4 — SÍNTESIS ACTIVA
+  { p:3, label:'Pregunta 10 · Pilar 04',
+    text:'¿El conocimiento que adquieres cada semana se convierte en un activo visible (artículo, framework, guía, presentación, video) o permanece como información que solo existe en tu cabeza?',
+    why:'El Principio 3 del MRPD 2.0 es contundente: "El conocimiento que no se aplica no existe." Ebbinghaus lo confirma científicamente — 72 horas son suficientes para perder el 70% de lo aprendido si no se externaliza y conecta. La Síntesis Activa es el pilar que cierra el ciclo entre absorber y crear. Con IA, ese ciclo puede completarse en minutos, no en horas.',
+    src:'MRPD 2.0 Principio 3 · Ebbinghaus — Curva del Olvido · Nestojko et al. — "Expecting to Teach" · Building a Second Brain (Forte)',
+    opts:[
+      {s:4, l:'Sí. Produzco síntesis regulares (1+ por semana): artículos, frameworks, guías o presentaciones visibles para otros.', sub:'Síntesis activa consistente — Pilar 04 maduro'},
+      {s:3, l:'Produzco síntesis ocasionalmente, pero sin un sistema ni una cadencia regular que lo haga sostenible.', sub:'Síntesis esporádica — impacto limitado'},
+      {s:2, l:'Comparto cosas que aprendo, pero de forma informal (conversaciones, mensajes) sin crear activos reutilizables.', sub:'Transferencia informal — sin activos'},
+      {s:1, l:'El conocimiento que adquiero es personal. Raramente se convierte en algo visible para otros.', sub:'Urgente: produce tu primera síntesis esta semana'}
+    ]},
+  { p:3, label:'Pregunta 11 · Pilar 04',
+    text:'¿Usas IA para acelerar la producción de síntesis y contenido de valor — resúmenes ejecutivos, frameworks, mini-guías — o la creación de contenido sigue siendo un proceso lento que pocas veces terminas?',
+    why:'El Efecto Protégé (Nestojko et al.) prueba que aprender con intención de enseñar aumenta la comprensión un 28%. La IA multiplica ese efecto: Claude puede tomar tus notas crudas y ayudarte a construir un framework estructurado en minutos. La fricción entre aprender y sintetizar era el mayor bloqueador para la mayoría de profesionales — con IA, esa fricción se elimina.',
+    src:'Nestojko et al. — "Expecting to Teach Enhances Learning" · MRPD 2.0 Pilar 04 IA en Acción · Claude / ChatGPT use cases 2025',
+    opts:[
+      {s:4, l:'Sí. Uso Claude, ChatGPT u otras IA regularmente para transformar mis notas y aprendizajes en síntesis estructuradas.', sub:'IA como motor de síntesis — flujo completado'},
+      {s:3, l:'Uso IA para algunas síntesis, pero el proceso no es sistemático ni forma parte de mi rutina de aprendizaje.', sub:'IA como apoyo puntual — potencial sin activar'},
+      {s:2, l:'Sé que la IA puede ayudar a sintetizar, pero no he establecido ese flujo de trabajo en mi práctica diaria.', sub:'Conocimiento sin aplicación — brecha Pilar 02→04'},
+      {s:1, l:'La creación de contenido me parece difícil y lenta. Raramente termino lo que comienzo a escribir o documentar.', sub:'Bloqueo de síntesis — alta prioridad en roadmap'}
+    ]},
+  { p:3, label:'Pregunta 12 · Pilar 04',
+    text:'¿Tienes un portafolio digital activo — LinkedIn, Substack, GitHub, Notion público u otra plataforma — donde tu crecimiento profesional sea visible y te posicione como referente en tu área?',
+    why:'En la economía del conocimiento de 2026, el portafolio digital es el nuevo CV. LinkedIn reporta que profesionales con contenido activo reciben 5.6x más visitas de perfil y 3x más oportunidades inbound. El MRPD 2.0 va más lejos: el portafolio no es solo marketing personal — es el activo que convierte el conocimiento interno en reputación externa y en oportunidades que no requieren que estés presente para generarse.',
+    src:'LinkedIn Talent Insights 2024 · MRPD 2.0 Pilar 04 — Portafolio Digital · Personal Branding (Arruda, Dib 2024)',
+    opts:[
+      {s:4, l:'Sí. Tengo un portafolio activo con publicaciones regulares que ya me generan oportunidades de forma inbound.', sub:'Reputación digital activa — impacto visible'},
+      {s:3, l:'Tengo perfil en LinkedIn u otra plataforma, pero publico de forma irregular y sin una estrategia de posicionamiento.', sub:'Presencia sin estrategia — potencial dormido'},
+      {s:2, l:'Tengo perfil digital básico pero está desactualizado o no refleja mi nivel de conocimiento actual.', sub:'Perfil estático — no atrae oportunidades'},
+      {s:1, l:'No tengo un portafolio digital activo. Mi presencia en internet es mínima o inexistente profesionalmente.', sub:'Invisibilidad digital — riesgo en economía del conocimiento'}
+    ]},
+
+  // PILAR 5 — EXPONENCIALIDAD
+  { p:4, label:'Pregunta 13 · Pilar 05',
+    text:'¿Tu impacto profesional crece de forma proporcional a tus horas trabajadas, o ya tienes sistemas donde tu conocimiento genera valor incluso cuando no estás activamente presente?',
+    why:'El MIEDE 2.0 registra uno de los hitos más importantes de la transformación de Morales & Asociados: la reducción de dependencia de individuos clave de ALTA a BAJA. Ese es el salto de lo lineal a lo exponencial. El MRPD 2.0 lo traduce al plano personal: crecimiento lineal tiene como techo tus horas disponibles — crecimiento exponencial tiene como techo el impacto que tu sistema puede generar sin ti.',
+    src:'MIEDE X 2.0 — Caso Morales & Asociados · MRPD 2.0 Pilar 05 · ExO Attributes (Salim Ismail) · Gartner 2025',
+    opts:[
+      {s:4, l:'Sí. Tengo contenido, metodologías o sistemas que generan valor de forma autónoma — oportunidades que llegan sin mi intervención directa.', sub:'Exponencialidad activa — Nivel 3 MRPD 2.0'},
+      {s:3, l:'Tengo algunos activos digitales activos, pero la mayoría de mi impacto sigue dependiendo de mi presencia directa.', sub:'Exponencialidad en construcción — transición'},
+      {s:2, l:'Entiendo el concepto, tengo la intención, pero no he dado pasos concretos para construir sistemas de impacto autónomo.', sub:'Claridad sin acción — plan requerido'},
+      {s:1, l:'Mi impacto es 100% proporcional a mis horas. Si no estoy presente, no ocurre nada.', sub:'Crecimiento lineal — techo visible e inminente'}
+    ]},
+  { p:4, label:'Pregunta 14 · Pilar 05',
+    text:'¿Has construido o participas en un ecosistema (comunidad, red, alianzas, plataforma) que amplifica tu impacto más allá de lo que puedes generar de forma individual?',
+    why:'Los Atributos ExO (Salim Ismail) identifican la comunidad y las alianzas como dos de los amplificadores más poderosos del crecimiento exponencial. El MRPD 2.0 lo integra en el Pilar 05: la exponencialidad individual se multiplica cuando hay un ecosistema que comparte, co-crea y amplifica. En 2026, las plataformas IA facilitan construir esos ecosistemas a una fracción del costo y tiempo previos.',
+    src:'Salim Ismail — "Exponential Organizations 2.0" · MRPD 2.0 Pilar 05 · MIEDE X 2.0 · Platform Revolution (Parker, Van Alstyne)',
+    opts:[
+      {s:4, l:'Sí. Lidero o participo activamente en un ecosistema que amplifica mi impacto más allá de mis capacidades individuales.', sub:'Ecosistema activo — multiplicador de impacto'},
+      {s:3, l:'Tengo una red de contactos valiosa y algunas colaboraciones, pero no un ecosistema estructurado con intención estratégica.', sub:'Red sin arquitectura de ecosistema'},
+      {s:2, l:'Mis colaboraciones son puntuales o por proyectos. No hay un ecosistema permanente que me amplifique.', sub:'Colaboración transaccional — sin efecto red'},
+      {s:1, l:'Trabajo de forma principalmente individual. Mis colaboraciones son escasas y no estratégicas.', sub:'Aislamiento — potencial exponencial sin activar'}
+    ]},
+  { p:4, label:'Pregunta 15 · Pilar 05',
+    text:'¿Estás construyendo un legado de conocimiento — metodologías propias, frameworks, cursos, comunidades — que pueda impactar a otros más allá de tu tiempo y presencia directa?',
+    why:'El MRPD 2.0 define el legado no como un concepto filosófico sino como un activo estratégico: la metodología que documentas, el curso que produces, la comunidad que construyes — todos son sistemas que trabajan mientras duermes. McKinsey (2024) señala que los líderes más influyentes del mundo del conocimiento dedican entre 15% y 20% de su tiempo activo a construir activos de legado. La IA democratiza esa capacidad.',
+    src:'McKinsey Global Institute 2024 — Knowledge Economy · MRPD 2.0 Pilar 05 — Legado y Trascendencia · ExO Attributes (Ismail) · MIEDE 2.0',
+    opts:[
+      {s:4, l:'Sí. Tengo en desarrollo o ya publicados frameworks, cursos, metodologías o comunidades que generarán impacto duradero.', sub:'Legado en construcción — visión exponencial activa'},
+      {s:3, l:'Tengo la idea y el conocimiento para construir ese legado, pero aún no he tomado acciones concretas y sostenidas.', sub:'Visión de legado — pendiente de activación'},
+      {s:2, l:'Pienso ocasionalmente en dejar un legado, pero el día a día no me ha dejado espacio para materializarlo.', sub:'Intención sin ejecución — riesgo de postergación'},
+      {s:1, l:'No he pensado en construir un legado de conocimiento. Me enfoco en el desempeño actual sin pensar en la escala.', sub:'Sin visión exponencial — urge activar Pilar 05'}
+    ]}
+];
+
+const LEVELS = [
+  {min:75, name:'Líder Exponencial', tag:'NIVEL 4 — EXPONENCIAL', c:'#1a6b3a', bg:'#d5f0e2',
+   desc:'Tu sistema de reinvención personal está activo y generando impacto. No solo estás preparado para la era de la IA — la estás liderando desde la experiencia propia. El desafío ahora es consolidar tu ecosistema y construir el legado.'},
+  {min:55, name:'Líder en Expansión', tag:'NIVEL 3 — EXPANSIÓN', c:'#0f5fa8', bg:'#d6eaf8',
+   desc:'Tienes bases sólidas y estás creciendo, pero hay brechas que limitan tu escala. El siguiente salto está en convertir el aprendizaje en sistemas que no dependan de tu presencia constante y en activar la exponencialidad.'},
+  {min:35, name:'Líder en Experimentación', tag:'NIVEL 2 — EXPERIMENTACIÓN', c:'#b35c00', bg:'#fdebd0',
+   desc:'Estás en movimiento y con intención real, pero sin un sistema que lo sostenga. Tienes la energía y la claridad para el siguiente nivel. Lo que necesitas es estructura, orden en los pilares y adopción consistente de IA.'},
+  {min:0, name:'Líder en Despertar', tag:'NIVEL 1 — DESPERTAR', c:'#8b1a1a', bg:'#fadbd8',
+   desc:'El reconocimiento honesto de dónde estás es el primer acto de valentía del MRPD 2.0. El diagnóstico duele — pero es el único punto de partida real. Desde aquí, con el sistema correcto, todo es posible en 90 días.'}
+];
+
+// ═══════════════════ STATE ═══════════════════
+let user = {};
+let ans = new Array(15).fill(null);
+let curQ = 0;
+
+// ═══════════════════ FUNCTIONS ═══════════════════
+
+function startDx() {
+  const n = document.getElementById('rn').value.trim();
+  const e = document.getElementById('re').value.trim();
+  if (!n || !e) {
+    if (!n) document.getElementById('rn').classList.add('err');
+    if (!e) document.getElementById('re').classList.add('err');
+    return;
+  }
+  user = {
+    nombre: n, apellido: document.getElementById('ra').value.trim(),
+    email: e, empresa: document.getElementById('rem').value.trim(),
+    sector: document.getElementById('rsec').value, rol: document.getElementById('rrol').value,
+    fecha: new Date().toISOString()
+  };
+  try { localStorage.setItem('mrpd2v2_user', JSON.stringify(user)); } catch(e){}
+  showScr('s-q');
+  loadQ(0);
+}
+
+function showScr(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setProgress(cur, total) {
+  const pct = Math.round((cur/total)*100);
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = `Pregunta ${cur} de ${total}`;
+  document.getElementById('progPct').textContent = pct + '%';
+}
+
+function loadQ(idx) {
+  curQ = idx;
+  const q = QUESTIONS[idx];
+  const pil = PILLARS[q.p];
+  const inPillar = idx - PILLARS.slice(0, q.p).reduce((a,_,i) => a + QUESTIONS.filter(x=>x.p===i).length, 0);
+  const pilQs = QUESTIONS.filter(x => x.p === q.p);
+  const qInPillar = inPillar;
+
+  setProgress(idx + 1, QUESTIONS.length);
+
+  // Pillar strip
+  const strip = document.getElementById('pillarStrip');
+  strip.style.background = pil.bg;
+  document.getElementById('psIcon').textContent = pil.icon;
+  document.getElementById('psNum').textContent = `PILAR 0${pil.id} · MRPD 2.0`;
+  document.getElementById('psNum').style.color = pil.color;
+  document.getElementById('psName').textContent = pil.name;
+  document.getElementById('psName').style.color = pil.color;
+  document.getElementById('psDesc').textContent = pil.desc;
+
+  // Mini steps
+  const stepsWrap = document.getElementById('miniSteps');
+  stepsWrap.innerHTML = '';
+  pilQs.forEach((_, i) => {
+    const pGlobal = QUESTIONS.findIndex((qq, gi) => qq.p === q.p) + i;
+    const dot = document.createElement('div');
+    dot.className = 'step-dot' + (i < qInPillar ? ' done' : i === qInPillar ? ' active' : '');
+    dot.textContent = i + 1;
+    if (i < qInPillar) { dot.style.background = pil.color; dot.style.borderColor = pil.color; }
+    if (i === qInPillar) { dot.style.background = '#c9a84c'; dot.style.borderColor = '#c9a84c'; }
+    stepsWrap.appendChild(dot);
+    if (i < pilQs.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'step-line' + (i < qInPillar ? ' done' : '');
+      if (i < qInPillar) line.style.background = pil.color;
+      stepsWrap.appendChild(line);
+    }
+  });
+
+  document.getElementById('qLabel').textContent = q.label;
+  document.getElementById('qLabel').style.color = pil.color;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qWhy').textContent = q.why;
+  document.getElementById('qSrc').textContent = 'Fuente: ' + q.src;
+
+  // Options
+  const grid = document.getElementById('optsGrid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (ans[idx] === i ? ' sel' : '');
+    btn.onclick = () => selectOpt(i);
+    btn.innerHTML = `<div class="opt-radio"></div><div class="opt-sc">${opt.s}/4</div><div class="opt-body"><div class="opt-label">${opt.l}</div><div class="opt-sub">${opt.sub}</div></div>`;
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('valHint').classList.remove('show');
+  document.getElementById('btnBack').style.visibility = idx === 0 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').textContent = idx === QUESTIONS.length - 1 ? 'Ver mis resultados →' : 'Siguiente →';
+
+  // Animate
+  document.querySelector('.q-wrap').style.animation = 'none';
+  void document.querySelector('.q-wrap').offsetWidth;
+  document.querySelector('.q-wrap').style.animation = 'fadeUp .38s cubic-bezier(.4,0,.2,1) both';
+}
+
+function selectOpt(i) {
+  ans[curQ] = i;
+  document.querySelectorAll('.opt').forEach((el, j) => el.classList.toggle('sel', j === i));
+  document.getElementById('valHint').classList.remove('show');
+}
+
+function nextQ() {
+  if (ans[curQ] === null) { document.getElementById('valHint').classList.add('show'); return; }
+  if (curQ < QUESTIONS.length - 1) { loadQ(curQ + 1); }
+  else { buildResults(); }
+}
+
+function prevQ() { if (curQ > 0) loadQ(curQ - 1); }
+
+function calcPillarScores() {
+  return PILLARS.map((_, pi) => {
+    const qs = QUESTIONS.map((q, qi) => ({q, qi})).filter(({q}) => q.p === pi);
+    const total = qs.reduce((sum, {qi}) => sum + (ans[qi] !== null ? QUESTIONS[qi].opts[ans[qi]].s : 1), 0);
+    const max = qs.length * 4;
+    return { raw: total, max, pct: Math.round((total/max)*100) };
+  });
+}
+
+function getTotalPct(pScores) {
+  const tot = pScores.reduce((s,p) => s + p.raw, 0);
+  const max = pScores.reduce((s,p) => s + p.max, 0);
+  return Math.round((tot/max)*100);
+}
+
+function getLevel(pct) {
+  return LEVELS.find(l => pct >= l.min) || LEVELS[3];
+}
+
+function getIALevel(pScores) {
+  const ia = pScores[1].pct;
+  const ap = pScores[2].pct;
+  const avg = (ia + ap) / 2;
+  if (avg >= 75) return 3;
+  if (avg >= 45) return 2;
+  return 1;
+}
+
+function buildResults() {
+  showScr('s-res');
+  const pScores = calcPillarScores();
+  const totPct = getTotalPct(pScores);
+  const level = getLevel(totPct);
+  const iaLvl = getIALevel(pScores);
+
+  // Badge & title
+  const badge = document.getElementById('lvlBadge');
+  badge.textContent = level.tag;
+  badge.style.background = level.bg;
+  badge.style.color = level.c;
+  document.getElementById('resTitle').textContent = `${user.nombre}, eres un ${level.name}`;
+  document.getElementById('resDesc').textContent = level.desc;
+
+  // Score ring
+  setTimeout(() => {
+    const circ = 2 * Math.PI * 56;
+    document.getElementById('ringCircle').style.strokeDashoffset = circ - (totPct/100) * circ;
+    let n = 0;
+    const iv = setInterval(() => {
+      n = Math.min(n + 2, totPct);
+      document.getElementById('ringNum').textContent = n;
+      if (n >= totPct) clearInterval(iv);
+    }, 16);
+  }, 300);
+
+  // IA Levels
+  ['iaL1','iaL2','iaL3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('current');
+    el.querySelector('.ia-current-mark')?.remove();
+    if (i + 1 === iaLvl) {
+      el.classList.add('current');
+      const mark = document.createElement('div');
+      mark.className = 'ia-current-mark';
+      mark.textContent = 'Tu nivel';
+      el.appendChild(mark);
+    }
+  });
+
+  // Pillar results
+  const pr = document.getElementById('pillarsRes');
+  pr.innerHTML = '';
+  PILLARS.forEach((pil, pi) => {
+    const sc = pScores[pi];
+    const pilQs = QUESTIONS.map((q,qi)=>({q,qi})).filter(({q})=>q.p===pi);
+    const subScores = pilQs.map(({q,qi}) => ({
+      label: ['Sub-dim 1','Sub-dim 2','Sub-dim 3'][pilQs.findIndex(x=>x.qi===qi)],
+      val: ans[qi] !== null ? QUESTIONS[qi].opts[ans[qi]].s : 1
+    }));
+    const slabels = [['Propósito','Fortalezas','Visión'],['Curación','2° Cerebro','Exploración'],['Rutina','Método','Comunidad'],['Síntesis','IA+Síntesis','Portafolio'],['Escala','Ecosistema','Legado']];
+    const stateMap = {4:{text:'Avanzado',c:'#1a6b3a',bg:'#d5f0e2'},3:{text:'En desarrollo',c:'#0f5fa8',bg:'#d6eaf8'},2:{text:'En proceso',c:'#b35c00',bg:'#fdebd0'},1:{text:'Brecha crítica',c:'#8b1a1a',bg:'#fadbd8'}};
+    const avgScore = Math.round(sc.raw / pilQs.length);
+    const state = stateMap[avgScore] || stateMap[1];
+    const insights = {
+      4: ['Sistema activo — sigue expandiendo y documentando.','Pilar maduro — capitaliza esta fortaleza en los demás.','Referente en esta dimensión — enseña a otros y activa el Efecto Protégé.'],
+      3: ['Buen avance — el siguiente paso es formalizar con IA.','Hay base sólida pero falta estructura y consistencia.','Estás a un sistema de pasar al siguiente nivel.'],
+      2: ['Tienes intención pero falta un sistema que lo sostenga.','Define una acción concreta en las próximas 48 horas.','La brecha aquí limita el avance de los pilares siguientes.'],
+      1: ['Brecha crítica — prioridad alta en tu roadmap.','Aquí está tu mayor palanca de crecimiento inmediato.','Empieza pequeño pero empieza hoy — el ciclo se activa en movimiento.']
+    };
+    pr.innerHTML += `
+      <div class="pillar-res-card">
+        <div class="prc-top">
+          <div class="prc-icon" style="background:${pil.bg}">${pil.icon}</div>
+          <div class="prc-info">
+            <div class="prc-name">Pilar 0${pil.id}: ${pil.name}</div>
+            <div class="prc-pillar">${pil.desc}</div>
+          </div>
+          <div class="prc-score-badge" style="background:${state.bg};color:${state.c}">${state.text}</div>
+        </div>
+        <div class="prc-subs">
+          ${slabels[pi].map((sl,i) => {
+            const sv = ans[pilQs[i]?.qi] !== null ? QUESTIONS[pilQs[i]?.qi]?.opts[ans[pilQs[i]?.qi]]?.s || 1 : 1;
+            return `<div class="sub-score" style="background:${pil.bg}20"><div class="sub-score-val" style="color:${pil.color}">${sv}/4</div><div class="sub-score-lbl">${sl}</div></div>`;
+          }).join('')}
+        </div>
+        <div class="prc-bar-row">
+          <div class="prc-bar"><div class="prc-bar-fill" style="background:${pil.color};width:0" data-target="${sc.pct}"></div></div>
+          <div class="prc-pct">${sc.pct}%</div>
+        </div>
+        <div class="prc-insight">${insights[avgScore]?.[Math.min(2, Math.floor(Math.random()*3))] || insights[1][0]}
+          <div class="prc-tools">${pil.tools.slice(0,3).map(t=>`<span class="tool-chip">⚡ ${t.split('—')[0].trim()}</span>`).join('')}</div>
+        </div>
+      </div>`;
+  });
+  setTimeout(() => document.querySelectorAll('.prc-bar-fill').forEach(b => b.style.width = b.dataset.target + '%'), 400);
+
+  // Radar
+  setTimeout(() => buildRadar(pScores), 500);
+
+  // IA Adoption Guide
+  buildIAGuide(pScores);
+
+  // Roadmap
+  buildRoadmap(pScores, totPct);
+
+  try { localStorage.setItem('mrpd2v2_results', JSON.stringify({pScores, totPct, ans, iaLvl, fecha: new Date().toISOString()})); } catch(e) {}
+}
+
+function buildRadar(pScores) {
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['Propósito\ny Dirección','Abundancia\nIA','Aprendizaje\nAumentado','Síntesis\nActiva','Exponen-\ncialidad'],
+      datasets: [
+        {label:user.nombre||'Tu perfil', data:pScores.map(p=>Math.round(p.pct/25)), backgroundColor:'rgba(59,31,110,.15)', borderColor:'#3b1f6e', borderWidth:2.5, pointBackgroundColor:'#c9a84c', pointBorderColor:'#3b1f6e', pointRadius:5},
+        {label:'Estándar MRPD 2.0', data:[4,4,4,4,4], backgroundColor:'rgba(201,168,76,.06)', borderColor:'rgba(201,168,76,.4)', borderWidth:1.5, borderDash:[5,4], pointRadius:0}
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {r:{min:0,max:4,ticks:{stepSize:1,display:false},grid:{color:'rgba(0,0,0,.07)'},angleLines:{color:'rgba(0,0,0,.07)'},pointLabels:{font:{size:11,family:'DM Sans'},color:'#5a5a50'}}},
+      plugins:{legend:{position:'bottom',labels:{font:{size:11,family:'DM Sans'},color:'#5a5a50',boxWidth:14,padding:14}}}
+    }
+  });
+}
+
+function buildIAGuide(pScores) {
+  const grid = document.getElementById('iaAdoptGrid');
+  const guides = [
+    {title:'🧭 Propósito con IA', pct:pScores[0].pct,
+     tools:['Claude / ChatGPT — Sesión socrática de propósito (60 min)','Perplexity — Análisis de mercado y tendencias de tu sector','CliftonStrengths — Diagnóstico gratuito online'],
+     action:'Dedica 60 minutos esta semana a una conversación de propósito con Claude. Pídele que te haga las preguntas difíciles sobre tu WHY.'},
+    {title:'🔍 Curación con IA', pct:pScores[1].pct,
+     tools:['Perplexity Pro — Curación de fuentes con contexto','NotebookLM — Segundo cerebro de tus fuentes propias','Elicit — Exploración de literatura académica'],
+     action:'Crea tu primer "briefing semanal" automatizado: pide a Perplexity las 5 tendencias más relevantes de tu industria cada lunes.'},
+    {title:'⚡ Aprendizaje con IA', pct:pScores[2].pct,
+     tools:['Claude — Método Feynman: explica un concepto y recibe retroalimentación','Anki / RemNote — Aprendizaje espaciado automático','NotebookLM — Podcasts de tus propias notas y libros'],
+     action:'Después de tu próxima sesión de aprendizaje, abre Claude y explícale el concepto como si fuera un colega de otro sector. El nivel de comprensión que produces en esa explicación es tu nivel real.'},
+    {title:'💡 Síntesis con IA', pct:pScores[3].pct,
+     tools:['Claude — Transforma notas en frameworks estructurados','Notion AI — PKM con conexiones emergentes','Gamma — Convierte síntesis en presentaciones en minutos'],
+     action:'Toma tus notas de los últimos 15 días, pégalas en Claude y pídele: "Extrae los 3 aprendizajes más importantes, crea un framework de una página y sugiere un título para un post de LinkedIn."'},
+    {title:'🚀 Escala con IA', pct:pScores[4].pct,
+     tools:['Make / Zapier — Automatización de publicación de contenido','Buffer IA — Amplificación multicanal automática','Claude Agents — Entrena un agente con tu metodología'],
+     action:'Identifica una pieza de contenido que ya tienes (artículo, presentación, guía) y usa Make o Zapier para distribuirla automáticamente en 3 canales. Tu primer sistema de escala.'}
+  ];
+  grid.innerHTML = guides.map(g => `
+    <div class="ia-adopt-card">
+      <h4>${g.title} <span style="font-size:.7rem;color:${g.pct>=75?'#1a6b3a':g.pct>=50?'#0f5fa8':g.pct>=30?'#b35c00':'#8b1a1a'}">(${g.pct}%)</span></h4>
+      <p>${g.action}</p>
+      <div class="ia-tools-list">${g.tools.map(t=>`<div class="ia-tool-item">${t}</div>`).join('')}</div>
+    </div>`).join('');
+}
+
+function buildRoadmap(pScores, totPct) {
+  const weakest = pScores.map((s,i)=>({i,pct:s.pct})).sort((a,b)=>a.pct-b.pct);
+  const wPillar = PILLARS[weakest[0].i];
+  const w2Pillar = PILLARS[weakest[1].i];
+
+  const phases = [
+    {tag:'Días 1–30', tagColor:'#8b1a1a', bg:'#fff8f7', border:'#fae0d8', name:'Diagnóstico & Activación',
+     items:[
+       `Realiza tu AI Self-Assessment de propósito: 60 minutos con Claude respondiendo ¿Cuál es mi WHY? ¿Cuáles son mis 3 habilidades críticas para 2026? (Pilar 01 MRPD 2.0)`,
+       `Configura tu segundo cerebro digital: crea un espacio en Notion AI u Obsidian para capturar y conectar aprendizajes desde hoy`,
+       `Establece tu rutina mínima de aprendizaje: 30 minutos diarios, mismo horario. La consistencia supera la intensidad (MRPD 2.0, Principio 4)`,
+       `Usa Perplexity para crear tu "radar semanal de conocimiento": 5 tendencias relevantes de tu industria cada lunes`
+     ],
+     focus:`Tu Pilar más débil ahora: ${wPillar.icon} ${wPillar.short} (${pScores[weakest[0].i].pct}%) — aquí está tu mayor palanca de crecimiento inmediato`},
+    {tag:'Días 31–60', tagColor:'#b35c00', bg:'#fffbf5', border:'#fae8c0', name:'Sistema & Síntesis',
+     items:[
+       `Activa el Método Feynman con IA: después de cada sesión de aprendizaje, explica el concepto a Claude y pídele que identifique los puntos donde tu comprensión es vaga`,
+       `Produce tu primera síntesis pública: un artículo corto, un framework de una página o un hilo en LinkedIn sobre algo que aprendiste en la Fase 1`,
+       `Únete o crea una comunidad de práctica activa en tu área. El aprendizaje social acelera la curva 2x comparado con el aprendizaje solitario`,
+       `Configura Anki o RemNote para repasos espaciados automáticos de los conceptos clave de tu área`
+     ],
+     focus:`Segunda brecha prioritaria: ${w2Pillar.icon} ${w2Pillar.short} (${pScores[weakest[1].i].pct}%) — avanzar aquí desbloquea el efecto multiplicador`},
+    {tag:'Días 61–90', tagColor:'#0f5fa8', bg:'#f5faff', border:'#c0daf5', name:'Escala & Impacto',
+     items:[
+       `Construye tu sistema de distribución automática: usa Make o Zapier para publicar en 3 canales simultáneamente cada vez que produces contenido`,
+       `Identifica qué parte de tu conocimiento puede convertirse en un activo permanente: metodología, mini-curso, guía descargable o comunidad`,
+       `Evalúa el ciclo de 90 días: ¿en cuál pilar creciste más? ¿Cuál sigue siendo tu brecha? Define tu próximo ciclo de 90 días`,
+       `Comienza a diseñar tu "legado de conocimiento": el proyecto de largo plazo donde tu expertise genera impacto más allá de tu presencia directa`
+     ],
+     focus:`Meta al día 90: pasar del Nivel ${totPct<35?'1 al 2':totPct<55?'2 al 3':totPct<75?'3 al 4':'4 al siguiente ciclo'} del MRPD 2.0 con al menos 2 pilares en estado "Avanzado"`}
+  ];
+
+  document.getElementById('roadmapGrid').innerHTML = phases.map(ph => `
+    <div class="phase" style="background:${ph.bg};border-color:${ph.border}">
+      <div class="phase-tag" style="color:${ph.tagColor}">${ph.tag}</div>
+      <div class="phase-name">${ph.name}</div>
+      <ul class="phase-list">${ph.items.map(it=>`<li>${it}</li>`).join('')}</ul>
+      <div class="phase-focus"><strong>🎯 Foco prioritario</strong>${ph.focus}</div>
+    </div>`).join('');
+}
+
+function restart() {
+  ans = new Array(15).fill(null);
+  curQ = 0;
+  showScr('s-intro');
+  document.getElementById('progFill').style.width = '0';
+  document.getElementById('progLabel').textContent = 'Inicio';
+  document.getElementById('progPct').textContent = '0%';
+}
+
+function dlReport() {
+  const pScores = calcPillarScores();
+  const totPct = getTotalPct(pScores);
+  const level = getLevel(totPct);
+  const date = new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'});
+  const iaLvl = getIALevel(pScores);
+  const iaNames = ['','Asistente','Amplificador','Co-creador'];
+
+  let html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+  <title>Informe MRPD 2.0 — ${user.nombre} ${user.apellido}</title>
+  <style>
+    body{font-family:'Segoe UI',sans-serif;max-width:780px;margin:0 auto;padding:2rem;color:#1a1a1a;background:#fff;line-height:1.6}
+    h1{font-size:1.9rem;color:#0f1f3d;border-bottom:3px solid #c9a84c;padding-bottom:.75rem;margin-bottom:1.5rem}
+    h2{color:#3b1f6e;font-size:1.15rem;margin-top:2rem;margin-bottom:.75rem}
+    h3{color:#0f1f3d;font-size:1rem;margin-top:1.5rem}
+    .meta{display:flex;flex-wrap:wrap;gap:.5rem 2rem;font-size:.85rem;color:#5a5a54;margin-bottom:1.5rem}
+    .badge{display:inline-block;padding:5px 14px;border-radius:99px;font-size:.78rem;font-weight:700}
+    .score-big{font-size:3rem;font-weight:900;color:#0f1f3d;text-align:center;margin:1rem 0}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem}
+    th,td{padding:9px 12px;border:1px solid #e6e6e0;text-align:left}
+    th{background:#f4f4f0;font-weight:600;color:#0f1f3d}
+    .phase-block{background:#f9f9f7;border-left:3px solid #c9a84c;padding:.9rem 1.1rem;margin:.6rem 0;border-radius:0 8px 8px 0}
+    .phase-block h3{margin:0 0 .4rem;font-size:.9rem;color:#0f1f3d}
+    .phase-block ul{margin:.4rem 0 0;padding-left:1.2rem;font-size:.82rem;color:#5a5a54}
+    .tool-row{font-size:.8rem;color:#5a5a54;margin:.2rem 0}
+    .src-ul{font-size:.78rem;color:#5a5a54;line-height:1.7}
+    .footer{font-size:.72rem;color:#9a9a90;border-top:1px solid #e6e6e0;padding-top:1rem;margin-top:2rem}
+  </style></head><body>
+  <h1>Diagnóstico Integral del Líder Digital · MRPD 2.0</h1>
+  <div class="meta">
+    <span><strong>Nombre:</strong> ${user.nombre} ${user.apellido}</span>
+    <span><strong>Empresa:</strong> ${user.empresa||'—'}</span>
+    <span><strong>Sector:</strong> ${user.sector||'—'}</span>
+    <span><strong>Rol:</strong> ${user.rol||'—'}</span>
+    <span><strong>Fecha:</strong> ${date}</span>
+  </div>
+  <div style="text-align:center">
+    <div class="score-big">${totPct} / 100</div>
+    <span class="badge" style="background:${level.bg};color:${level.c}">${level.tag}</span>
+    <p style="font-size:.9rem;color:#5a5a54;max-width:500px;margin:1rem auto">${level.desc}</p>
+  </div>
+  <h2>Nivel de Integración IA · MRPD 2.0</h2>
+  <p>Tu nivel actual: <strong>Nivel ${iaLvl} — ${iaNames[iaLvl]}</strong></p>
+  <p style="font-size:.85rem;color:#5a5a54">${['','Usas IA para tareas puntuales. El siguiente paso es integrarla en tu flujo de aprendizaje y creación diaria.','La IA ya está en tu flujo de trabajo. El siguiente salto es construir sistemas que trabajen sin tu intervención directa.','Tienes agentes y sistemas IA activos. Tu impacto trasciende tu tiempo disponible — eso es exponencialidad real.'][iaLvl]}</p>
+  <h2>Resultado por Pilar MRPD 2.0</h2>
+  <table><tr><th>Pilar</th><th>Dimensión</th><th>Puntaje</th><th>%</th><th>Estado</th></tr>
+  ${PILLARS.map((p,i)=>{const s=pScores[i];const st=s.pct>=75?'Avanzado':s.pct>=55?'En desarrollo':s.pct>=35?'En proceso':'Brecha crítica';return`<tr><td>${p.icon} Pilar 0${p.id}</td><td>${p.name}</td><td>${s.raw}/${s.max}</td><td>${s.pct}%</td><td>${st}</td></tr>`}).join('')}
+  </table>
+  <h2>Roadmap de Evolución — 90 Días</h2>
+  <div class="phase-block"><h3>Días 1–30 · Diagnóstico & Activación</h3><ul><li>AI Self-Assessment de propósito con Claude (60 minutos)</li><li>Configurar segundo cerebro digital (Notion AI u Obsidian)</li><li>Establecer rutina diaria de aprendizaje (30–45 minutos)</li><li>Radar semanal de conocimiento con Perplexity</li></ul></div>
+  <div class="phase-block"><h3>Días 31–60 · Sistema & Síntesis</h3><ul><li>Método Feynman con IA: explicar conceptos a Claude y recibir retroalimentación</li><li>Primera síntesis pública: artículo, framework o hilo de LinkedIn</li><li>Unirse a comunidad de práctica activa en su área</li><li>Activar Anki o RemNote para repasos espaciados</li></ul></div>
+  <div class="phase-block"><h3>Días 61–90 · Escala & Impacto</h3><ul><li>Sistema de distribución automática con Make o Zapier</li><li>Construir primer activo de legado: metodología, mini-curso o guía</li><li>Evaluar ciclo y definir próximos 90 días</li><li>Diseñar ecosistema de impacto a largo plazo</li></ul></div>
+  <h2>Herramientas IA por Pilar</h2>
+  ${PILLARS.map(p=>`<h3>${p.icon} ${p.name}</h3>${p.tools.map(t=>`<div class="tool-row">⚡ ${t}</div>`).join('')}`).join('')}
+  <h2>Fuentes Bibliográficas</h2>
+  <ul class="src-ul">
+    <li>WEF — Future of Jobs Report 2025: 44% de habilidades obsoletas antes de 2030</li>
+    <li>McKinsey Global Institute 2024: IA integrada → +30-40% productividad, aprendizaje 2.5x más rápido</li>
+    <li>MIT CISR — Digital Advantage 2023: ventaja competitiva = sistemas de aprendizaje, no herramientas</li>
+    <li>Gartner 2025: 80% líderes en Nivel 1 IA; solo 12% con integración real</li>
+    <li>Ebbinghaus — Curva del Olvido: 70% del conocimiento se pierde en 24h sin síntesis activa</li>
+    <li>Nestojko et al. — "Expecting to Teach Enhances Learning" (2014): Efecto Protégé +28%</li>
+    <li>Simon Sinek — "Start With Why" (2009): Golden Circle como modelo de propósito</li>
+    <li>Gallup CliftonStrengths 2024: desarrollo sobre fortalezas → 73% más engagement</li>
+    <li>Herbert Simon — "Designing Organizations for an Information-Rich World": riqueza de info = pobreza de atención</li>
+    <li>Kolb — Experiential Learning Theory (1984): aprendizaje experiencial como método más eficaz</li>
+    <li>Salim Ismail — "Exponential Organizations 2.0" (2023): atributos ExO y comunidad</li>
+    <li>Tiago Forte — "Building a Second Brain" (2022): PKM y gestión de conocimiento personal</li>
+    <li>MRPD 2.0 — Juan Carlos Alzate García (2026): 5 Pilares + IA Transversal</li>
+    <li>MIEDE X 2.0 — Juan Carlos Alzate García: Modelo Integral de Evolución Digital Empresarial</li>
+  </ul>
+  <div class="footer">
+    <strong>Transformación ExO · Juan Carlos Alzate García</strong><br>
+    ExO Coach Certificado · ExO Mindset Award Latinoamérica · 30 años transformando organizaciones en LATAM<br>
+    MRPD 2.0 © 2026 · 70% Personas & Propósito · 25% Metodología & Proceso · 5% Tecnología · IA Transversal
+  </div></body></html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Informe_MRPD2_${user.nombre}_${user.apellido}_${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
